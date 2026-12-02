@@ -1,0 +1,205 @@
+/* src/styles/win98.css */
+:root {
+  --w98-teal: #008080;
+  --w98-surface: #c0c0c0;
+  --w98-light: #ffffff;
+  --w98-dark: #808080;
+  --w98-darker: #0a0a0a;
+  --w98-navy-start: #000080;
+  --w98-navy-end: #1084d0;
+  --w98-field: #ffffff;
+  --w98-text: #000000;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--w98-teal);
+  color: var(--w98-text);
+  font-family: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arial, sans-serif;
+  font-size: 13px;
+}
+
+.w98-desktop {
+  min-height: 100vh;
+  background-color: var(--w98-teal);
+  padding: 14px;
+}
+
+.w98-desktop-center {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--w98-teal);
+  padding: 16px;
+}
+
+.w98-window {
+  background-color: var(--w98-surface);
+  border-top: 2px solid var(--w98-light);
+  border-left: 2px solid var(--w98-light);
+  border-right: 2px solid var(--w98-darker);
+  border-bottom: 2px solid var(--w98-darker);
+  box-shadow:
+    inset 1px 1px 0 var(--w98-surface),
+    inset -1px -1px 0 var(--w98-dark),
+    2px 2px 0 rgba(0, 0, 0, 0.35);
+  padding: 2px;
+}
+
+.w98-titlebar {
+  background: linear-gradient(90deg, var(--w98-navy-start), var(--w98-navy-end));
+  color: #ffffff;
+  padding: 3px 6px;
+  font-weight: bold;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+
+.w98-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w98-window-body {
+  padding: 10px;
+}
+
+.w98-inset {
+  background-color: var(--w98-surface);
+  border-top: 2px solid var(--w98-dark);
+  border-left: 2px solid var(--w98-dark);
+  border-right: 2px solid var(--w98-light);
+  border-bottom: 2px solid var(--w98-light);
+  box-shadow:
+    inset 1px 1px 0 var(--w98-darker),
+    inset -1px -1px 0 var(--w98-surface);
+}
+
+.w98-btn {
+  background-color: var(--w98-surface);
+  color: var(--w98-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 12px;
+  cursor: pointer;
+  border-top: 2px solid var(--w98-light);
+  border-left: 2px solid var(--w98-light);
+  border-right: 2px solid var(--w98-darker);
+  border-bottom: 2px solid var(--w98-darker);
+  box-shadow:
+    inset -1px -1px 0 var(--w98-dark),
+    inset 1px 1px 0 var(--w98-surface);
+}
+
+.w98-btn:active:not(:disabled) {
+  border-top: 2px solid var(--w98-darker);
+  border-left: 2px solid var(--w98-darker);
+  border-right: 2px solid var(--w98-light);
+  border-bottom: 2px solid var(--w98-light);
+  box-shadow: inset 1px 1px 0 var(--w98-dark);
+  padding: 5px 11px 3px 13px;
+}
+
+.w98-btn:disabled {
+  color: #6e6e6e;
+  cursor: not-allowed;
+}
+
+.w98-btn-active-ingreso {
+  background-color: #008000;
+  color: #ffffff;
+}
+
+.w98-btn-active-salida {
+  background-color: #800000;
+  color: #ffffff;
+}
+
+.w98-input {
+  width: 100%;
+  background-color: var(--w98-field);
+  color: var(--w98-text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 4px 6px;
+  border-top: 2px solid var(--w98-dark);
+  border-left: 2px solid var(--w98-dark);
+  border-right: 2px solid var(--w98-light);
+  border-bottom: 2px solid var(--w98-light);
+  box-shadow:
+    inset 1px 1px 0 var(--w98-darker),
+    inset -1px -1px 0 var(--w98-surface);
+  outline: none;
+}
+
+.w98-input:disabled {
+  background-color: #d4d0c8;
+  color: #4a4a4a;
+}
+
+.w98-label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.w98-status-ok {
+  background-color: #e6ffe6;
+  color: #004d00;
+  border: 1px solid #008000;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.w98-status-err {
+  background-color: #ffe6e6;
+  color: #800000;
+  border: 1px solid #800000;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.w98-statusbar {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.w98-status-panel {
+  flex: 1;
+  min-width: 180px;
+  padding: 3px 7px;
+  font-size: 12px;
+  background-color: var(--w98-surface);
+  border-top: 1px solid var(--w98-dark);
+  border-left: 1px solid var(--w98-dark);
+  border-right: 1px solid var(--w98-light);
+  border-bottom: 1px solid var(--w98-light);
+}
+
+.w98-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
