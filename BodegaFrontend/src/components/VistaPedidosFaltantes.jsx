@@ -25,7 +25,7 @@ export default function VistaPedidosFaltantes({ onInventarioActualizado }) {
   const cargarPedidos = async (idPreferido = null) => {
     setCargando(true);
     try {
-      const res = await api.get('pedidos/', { params: { page_size: 50 } });
+      const res = await api.get('pedidos-faltantes/', { params: { page_size: 50 } });
       const lista = Array.isArray(res.data) ? res.data : res.data?.results || [];
       setPedidos(lista);
 
@@ -58,7 +58,7 @@ export default function VistaPedidosFaltantes({ onInventarioActualizado }) {
     setMensaje(null);
 
     try {
-      const res = await api.post('pedidos/generar_sugeridos/', {
+      const res = await api.post('pedidos-faltantes/generar_sugeridos/', {
         observacion: observacionNueva.trim() || 'Reposición stock bajo mínimo',
       });
       const creados = res.data?.items_agregados ?? 0;
@@ -112,19 +112,18 @@ export default function VistaPedidosFaltantes({ onInventarioActualizado }) {
     setMensaje(null);
 
     try {
-      // Si el serializer admite actualizar items en PATCH pedidos/{id}/, enviamos cantidades editadas
       const itemsPayload = (pedidoActual.items || []).map((it) => ({
         id: it.id,
         cantidad_a_pedir: Math.max(0, Number(it.cantidad_a_pedir) || 0),
       }));
 
       try {
-        await api.patch(`pedidos/${pedidoActual.id}/`, { items: itemsPayload });
+        await api.patch(`pedidos-faltantes/${pedidoActual.id}/`, { items: itemsPayload });
       } catch {
         // Si el backend no espera items anidados en PATCH, continuamos con recibir
       }
 
-      const res = await api.post(`pedidos/${pedidoActual.id}/recibir/`);
+      const res = await api.post(`pedidos-faltantes/${pedidoActual.id}/recibir/`);
       await cargarPedidos(res.data?.id || pedidoActual.id);
       setMensaje({
         tipo: 'ok',

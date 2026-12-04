@@ -58,6 +58,7 @@ const win98 = {
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '8px',
+    flexWrap: 'wrap',
   },
   body: {
     padding: '10px',
@@ -112,6 +113,8 @@ export default function App() {
   const [totalProductos, setTotalProductos] = useState(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [moduloActivo, setModuloActivo] = useState('home');
+  const [sincronizandoDrive, setSincronizandoDrive] = useState(false);
+  const [avisoDrive, setAvisoDrive] = useState(null);
 
   useEffect(() => {
     const token = getAccessToken();
@@ -146,10 +149,35 @@ export default function App() {
     setUsuario(null);
     setTotalProductos(null);
     setModuloActivo('home');
+    setAvisoDrive(null);
   };
 
   const dispararRefresco = () => {
     setRefreshTrigger((prev) => prev + 1);
+  };
+
+  const handleSincronizarDrive = async () => {
+    setSincronizandoDrive(true);
+    setAvisoDrive(null);
+    try {
+      const res = await api.post('productos/sincronizar_drive/');
+      setAvisoDrive({
+        ok: true,
+        texto:
+          res.data?.mensaje ||
+          'Stock actualizado en Google Drive para consultabodega.netlify.app.',
+      });
+    } catch (err) {
+      setAvisoDrive({
+        ok: false,
+        texto:
+          err.response?.data?.error ||
+          err.response?.data?.detail ||
+          'No se pudo actualizar el archivo en Google Drive.',
+      });
+    } finally {
+      setSincronizandoDrive(false);
+    }
   };
 
   if (verificandoSesion) {
@@ -176,7 +204,16 @@ export default function App() {
       <div style={win98.window}>
         <header style={win98.titlebar}>
           <span>Bodega Rectificadora Motores Rengo</span>
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={handleSincronizarDrive}
+              disabled={sincronizandoDrive}
+              style={win98.btn}
+              title="Sincroniza el stock actual hacia Google Drive"
+            >
+              {sincronizandoDrive ? 'Actualizando Web...' : 'Actualizar Web'}
+            </button>
             {moduloActivo !== 'home' && (
               <button
                 type="button"
@@ -193,6 +230,33 @@ export default function App() {
         </header>
 
         <main style={win98.body}>
+          {avisoDrive && (
+            <div
+              style={{
+                marginBottom: '10px',
+                padding: '6px 10px',
+                fontSize: '12px',
+                fontWeight: 'bold',
+                backgroundColor: avisoDrive.ok ? '#e6f4ea' : '#fce8e6',
+                color: avisoDrive.ok ? '#137333' : '#c5221f',
+                border: `1px solid ${avisoDrive.ok ? '#137333' : '#c5221f'}`,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <span>{avisoDrive.texto}</span>
+              <button
+                type="button"
+                onClick={() => setAvisoDrive(null)}
+                style={{ ...win98.btn, padding: '0 6px' }}
+              >
+                X
+              </button>
+            </div>
+          )}
+
           {moduloActivo === 'home' && (
             <HomeMenu
               onSeleccionarModulo={setModuloActivo}
