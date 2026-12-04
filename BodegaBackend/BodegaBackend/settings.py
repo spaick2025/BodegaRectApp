@@ -1,7 +1,7 @@
 """
 Django settings for BodegaBackend project.
 """
-
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -133,3 +133,18 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Sincronización con Google Sheets / Drive (web consultabodega.netlify.app)
+
+GOOGLE_DRIVE_CREDENTIALS_FILE = os.getenv(
+    'GOOGLE_DRIVE_CREDENTIALS_FILE',
+    str(BASE_DIR / 'credentials' / 'Service-account.json'),
+)
+GOOGLE_DRIVE_CSV_FILE_ID = os.getenv(
+    'GOOGLE_DRIVE_CSV_FILE_ID',
+    '1Idb2dadDn1IE5nQ39-OOCgMW7k9_9Rb8Q1ohsXVswCU',
+)
+GOOGLE_SHEETS_REPUESTOS_TAB = os.getenv(
+    'GOOGLE_SHEETS_REPUESTOS_TAB',
+    'BODEGA RECTIFICADORA.xlsx',
+)

@@ -22,6 +22,15 @@ from .serializers import (
     ProductoSerializer,
     TomaInventarioSerializer,
 )
+from .services.drive_csv import sincronizar_csv_google_drive
+
+
+def _intentar_sincronizar_drive():
+    try:
+        sincronizar_csv_google_drive()
+        return True, None
+    except Exception as exc:
+        return False, str(exc)
 
 
 def _buscar_producto_tolerante(codigo, lock=False):
@@ -94,6 +103,24 @@ class ProductoViewSet(viewsets.ModelViewSet):
         )
         limpias = sorted({str(u).strip().upper() for u in lista if str(u).strip()})
         return Response({'ubicaciones': limpias})
+
+    @action(detail=False, methods=['post'])
+    def sincronizar_drive(self, request):
+        try:
+            info = sincronizar_csv_google_drive()
+            return Response(
+                {
+                    'ok': True,
+                    'mensaje': 'Stock actualizado en Google Drive para consultabodega.netlify.app.',
+                    'archivo': info,
+                },
+                status=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            return Response(
+                {'ok': False, 'error': str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
     @action(detail=False, methods=['post'])
     @transaction.atomic
@@ -256,6 +283,8 @@ class TomaInventarioViewSet(viewsets.ModelViewSet):
         toma.fecha_cierre = timezone.now()
         toma.save(update_fields=['estado', 'fecha_cierre'])
 
+        _intentar_sincronizar_drive()
+
         return Response(TomaInventarioSerializer(toma).data, status=status.HTTP_200_OK)
 
 
@@ -271,32 +300,42 @@ class PedidoFaltanteViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['post'])
     @transaction.atomic
     def generar_sugeridos(self, request):
-        observacion = str(request.data.get('observacion', 'Generado desde stock bajo mínimo')).strip()
+        observacion = str(
+            request.data.get('observacion', 'Reposición ítems en stock 0')
+        ).strip()
         pedido = PedidoFaltante.objects.create(
             estado=PedidoFaltante.Estado.BORRADOR,
             observacion=observacion or None,
             usuario=request.user if request.user.is_authenticated else None,
         )
 
-        productos_bajos = Producto.objects.filter(
+        productos_en_cero = Producto.objects.filter(
             activo=True,
-            stock_actual__lte=F('stock_minimo'),
+            stock_actual__isnull=False,
+            stock_actual__lte=0,
         )
 
-        creados = 0
-        for prod in productos_bajos:
-            sugerido = max((prod.stock_minimo * 2) - prod.stock_actual, 1)
-            ItemPedidoFaltante.objects.create(
-                pedido=pedido,
-                producto=prod,
-                cantidad_sugerida=sugerido,
-                cantidad_a_pedir=sugerido,
+        items = []
+        for prod in productos_en_cero:
+            minimo = int(prod.stock_minimo or 0)
+            actual = int(prod.stock_actual or 0)
+            objetivo = max(minimo, 1)
+            sugerido = max(objetivo - actual, 1)
+            items.append(
+                ItemPedidoFaltante(
+                    pedido=pedido,
+                    producto=prod,
+                    cantidad_sugerida=sugerido,
+                    cantidad_a_pedir=sugerido,
+                )
             )
-            creados += 1
+
+        if items:
+            ItemPedidoFaltante.objects.bulk_create(items)
 
         return Response(
             {
-                'items_agregados': creados,
+                'items_agregados': len(items),
                 'pedido': PedidoFaltanteSerializer(pedido).data,
             },
             status=status.HTTP_201_CREATED,
@@ -331,6 +370,8 @@ class PedidoFaltanteViewSet(viewsets.ModelViewSet):
 
         pedido.estado = PedidoFaltante.Estado.RECIBIDO
         pedido.save(update_fields=['estado', 'actualizado_en'])
+
+        _intentar_sincronizar_drive()
 
         return Response(PedidoFaltanteSerializer(pedido).data, status=status.HTTP_200_OK)
 

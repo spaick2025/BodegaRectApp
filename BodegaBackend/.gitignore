@@ -1,0 +1,31 @@
+# Credenciales y secretos
+credentials/
+*.json
+.env
+.env.*
+
+#Python /Django
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3*
+*.log
+local_settings.py
+.coverage
+htmlcov/
+
+#Entornos Virtuales
+
+venv/
+.venv/
+env/
+ENV/
+
+#Editores de Sistemas
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

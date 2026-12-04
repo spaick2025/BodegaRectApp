@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from bodega.views import (
+    MovimientoInventarioViewSet,
     PedidoFaltanteViewSet,
     ProductoViewSet,
     TomaInventarioViewSet,
@@ -12,6 +13,7 @@ from bodega.views import (
 
 router = DefaultRouter()
 router.register(r'productos', ProductoViewSet, basename='producto')
+router.register(r'movimientos', MovimientoInventarioViewSet, basename='movimiento')
 router.register(r'tomas', TomaInventarioViewSet, basename='toma')
 router.register(r'pedidos-faltantes', PedidoFaltanteViewSet, basename='pedido-faltante')
 
