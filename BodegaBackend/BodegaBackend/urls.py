@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from bodega.views import (
+    AnalisisMLView,
     MovimientoInventarioViewSet,
     PedidoFaltanteViewSet,
     ProductoViewSet,
@@ -22,5 +23,6 @@ urlpatterns = [
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('api/bodega/me/', UsuarioActualView.as_view(), name='usuario_actual'),
+    path('api/bodega/analisis-ml/', AnalisisMLView.as_view(), name='analisis-ml'),
     path('api/bodega/', include(router.urls)),
 ]
