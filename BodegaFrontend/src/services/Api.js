@@ -2,6 +2,8 @@
 import axios from 'axios';
 
 const API_ORIGIN = 'http://127.0.0.1:8000';
+const ACCESS_KEY = 'bodega_access_token';
+const REFRESH_KEY = 'bodega_refresh_token';
 
 const api = axios.create({
   baseURL: `${API_ORIGIN}/api/bodega/`,
@@ -10,17 +12,46 @@ const api = axios.create({
   },
 });
 
-export const getAccessToken = () => localStorage.getItem('bodega_access_token');
-export const getRefreshToken = () => localStorage.getItem('bodega_refresh_token');
+export const getAccessToken = () => {
+  try {
+    return sessionStorage.getItem(ACCESS_KEY);
+  } catch (err) {
+    console.warn('No se pudo leer access token de sessionStorage:', err);
+    return null;
+  }
+};
+
+export const getRefreshToken = () => {
+  try {
+    return sessionStorage.getItem(REFRESH_KEY);
+  } catch (err) {
+    console.warn('No se pudo leer refresh token de sessionStorage:', err);
+    return null;
+  }
+};
 
 export const setTokens = ({ access, refresh }) => {
-  if (access) localStorage.setItem('bodega_access_token', access);
-  if (refresh) localStorage.setItem('bodega_refresh_token', refresh);
+  try {
+    // Limpia tokens antiguos de localStorage si existían
+    localStorage.removeItem(ACCESS_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+
+    if (access) sessionStorage.setItem(ACCESS_KEY, access);
+    if (refresh) sessionStorage.setItem(REFRESH_KEY, refresh);
+  } catch (err) {
+    console.error('Error guardando tokens en sessionStorage:', err);
+  }
 };
 
 export const clearTokens = () => {
-  localStorage.removeItem('bodega_access_token');
-  localStorage.removeItem('bodega_refresh_token');
+  try {
+    sessionStorage.removeItem(ACCESS_KEY);
+    sessionStorage.removeItem(REFRESH_KEY);
+    localStorage.removeItem(ACCESS_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+  } catch (err) {
+    console.error('Error limpiando tokens de almacenamiento:', err);
+  }
 };
 
 api.interceptors.request.use(
@@ -101,13 +132,18 @@ api.interceptors.response.use(
 );
 
 export async function loginUsuario(username, password) {
-  const res = await axios.post(`${API_ORIGIN}/api/token/`, {
-    username: username.trim(),
-    password,
-  });
-  setTokens(res.data);
-  const me = await api.get('me/');
-  return me.data;
+  try {
+    const res = await axios.post(`${API_ORIGIN}/api/token/`, {
+      username: username.trim(),
+      password,
+    });
+    setTokens(res.data);
+    const me = await api.get('me/');
+    return me.data;
+  } catch (err) {
+    clearTokens();
+    throw err;
+  }
 }
 
 export async function obtenerUsuarioActual() {
